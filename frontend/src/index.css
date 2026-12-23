@@ -1,0 +1,625 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+
+  --bg-canvas: #050816;
+  --bg-sidebar: #080d22;
+  --bg-surface: #0c122c;
+  --bg-card: rgba(13, 19, 46, 0.72);
+  --bg-card-hover: rgba(18, 27, 63, 0.85);
+  --bg-input: rgba(15, 22, 50, 0.9);
+
+  --border-subtle: rgba(110, 140, 255, 0.14);
+  --border-glow: rgba(78, 134, 255, 0.34);
+
+  --text-primary: #eef2ff;
+  --text-secondary: #9aa7d1;
+  --text-muted: #6875a3;
+
+  --accent-cyan: #35d6f5;
+  --accent-blue: #2f6bff;
+  --accent-indigo: #5b4dff;
+  --accent-violet: #8b5cf6;
+  --accent-magenta: #d946ef;
+
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Sora", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --target-size: 24px;
+  --dock-height: 4.5rem;
+  --in-oklab: ;
+
+  /* Physics-based spring easing (Modern Web Guidance) */
+  --spring-easing: cubic-bezier(0.22, 1, 0.36, 1);
+  --spring-easing: linear(
+    0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017,
+    1.077 20.4%, 1.121, 1.149 24.3%, 1.159, 1.163 27%, 1.154, 1.129 32.8%,
+    1.051 39.6%, 1.017 43.1%, 0.991 46.7%, 0.977 51%, 0.974 55.3%,
+    0.981 61%, 0.998 71.7%, 1.003 79.4%, 1
+  );
+
+  --scrollbar-thumb: rgba(105, 134, 255, 0.35);
+  --scrollbar-track: rgba(8, 12, 32, 0.45);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  accent-color: var(--accent-cyan);
+}
+
+@supports (background: linear-gradient(in oklab, white, black)) {
+  :root {
+    --in-oklab: in oklab;
+  }
+}
+
+@media (pointer: coarse) {
+  :root {
+    --target-size: 44px;
+  }
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    scroll-padding-bottom: calc(var(--dock-height) + env(safe-area-inset-bottom, 0px) + 1rem);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    min-block-size: 100dvh;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    overflow-wrap: break-word;
+    margin: 0;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  p, li {
+    text-wrap: pretty;
+  }
+
+  :where(
+    button:not(.calendar-day-btn),
+    select,
+    textarea,
+    input:not([type="checkbox"], [type="radio"]),
+    [role="button"],
+    nav a,
+    label:has(input[type="checkbox"], input[type="radio"])
+  ) {
+    min-block-size: var(--target-size);
+    min-inline-size: var(--target-size);
+  }
+
+  .calendar-day-btn {
+    min-block-size: var(--target-size);
+    min-inline-size: 0;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-cyan);
+    outline-offset: 2px;
+  }
+
+  img, svg, video {
+    max-inline-size: 100%;
+  }
+}
+
+@supports not (scrollbar-color: auto) {
+  .cosmic-scroll {
+    scrollbar-width: auto;
+  }
+  .cosmic-scroll::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  .cosmic-scroll::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 999px;
+  }
+  .cosmic-scroll::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+}
+
+.cosmic-scroll {
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+}
+
+/* Container query contexts for truly fluid Dashboard/Tablet/Mobile adaptation */
+.shell-main {
+  container: shell / inline-size;
+}
+
+.bento-region {
+  container: bento / inline-size;
+}
+
+.card-grid-region {
+  container: cardgrid / inline-size;
+}
+
+.bento-overview-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+@container bento (inline-size >= 44rem) {
+  .bento-overview-grid {
+    grid-template-columns: minmax(0, 1.35fr) minmax(18rem, 0.95fr);
+  }
+}
+
+.bento-three-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@container bento (inline-size >= 36rem) {
+  .bento-three-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container bento (inline-size >= 58rem) {
+  .bento-three-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.projects-cards-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@container cardgrid (inline-size >= 34rem) {
+  .projects-cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container cardgrid (inline-size >= 56rem) {
+  .projects-cards-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.split-workspace-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+@container shell (inline-size >= 54rem) {
+  .split-workspace-grid {
+    grid-template-columns: minmax(0, 1.55fr) minmax(18.5rem, 0.9fr);
+    align-items: start;
+  }
+}
+
+.assistant-workspace-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+.assistant-stage {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  text-align: left;
+}
+
+.assistant-stage-main {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.75rem;
+  min-inline-size: 0;
+  flex: 1 1 13rem;
+}
+
+.assistant-stage-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.5rem;
+}
+
+.assistant-stage-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.65rem;
+  flex-shrink: 0;
+}
+
+.assistant-stage-orb {
+  width: 4rem !important;
+  height: 4rem !important;
+  flex-shrink: 0;
+}
+
+@media (min-width: 640px) {
+  .assistant-stage-orb {
+    width: 6.25rem !important;
+    height: 6.25rem !important;
+  }
+}
+
+.assistant-stage-wave {
+  display: none;
+}
+
+@container shell (inline-size >= 48rem) {
+  .assistant-workspace-grid {
+    grid-template-columns: minmax(17.5rem, 0.85fr) minmax(0, 1.55fr);
+    gap: 1.25rem;
+    align-items: stretch;
+  }
+
+  .assistant-stage {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    text-align: center;
+    padding: 1.5rem;
+  }
+
+  .assistant-stage-main {
+    flex-direction: column;
+    justify-content: center;
+    margin-block: auto;
+    padding-block: 1rem;
+    flex: 0 1 auto;
+  }
+
+  .assistant-stage-title-row {
+    justify-content: center;
+  }
+
+  .assistant-stage-orb {
+    width: 13.5rem !important;
+    height: 13.5rem !important;
+  }
+
+  .assistant-stage-footer {
+    width: 100%;
+    align-items: stretch;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(129, 140, 248, 0.16);
+  }
+
+  .assistant-stage-wave {
+    display: flex;
+  }
+}
+
+/* Cosmic Glass Surfaces */
+.glass-panel {
+  background: linear-gradient(155deg var(--in-oklab), rgba(16, 24, 58, 0.78), rgba(9, 13, 34, 0.88));
+  border: 1px solid var(--border-subtle);
+  box-shadow:
+    0 20px 50px -24px rgba(5, 8, 22, 0.9),
+    inset 0 1px 0 rgba(190, 210, 255, 0.08);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.glass-card {
+  position: relative;
+  background: linear-gradient(160deg var(--in-oklab), rgba(17, 25, 62, 0.76), rgba(10, 15, 39, 0.86));
+  border: 1px solid var(--border-subtle);
+  border-radius: 1.25rem;
+  box-shadow:
+    0 16px 40px -22px rgba(2, 6, 23, 0.9),
+    inset 0 1px 0 rgba(195, 215, 255, 0.08);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.3s ease,
+    transform 0.45s var(--spring-easing);
+}
+
+.glass-card::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    135deg var(--in-oklab),
+    rgba(53, 214, 245, 0.34),
+    rgba(99, 102, 241, 0.1) 42%,
+    rgba(217, 70, 239, 0.22)
+  );
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  -webkit-mask-composite: xor;
+  pointer-events: none;
+  opacity: 0.65;
+  transition: opacity 0.3s ease;
+}
+
+.glass-card-interactive:hover::before {
+  opacity: 1;
+}
+
+.glass-card-interactive:hover {
+  border-color: var(--border-glow);
+  box-shadow:
+    0 20px 48px -20px rgba(47, 107, 255, 0.34),
+    inset 0 1px 0 rgba(145, 210, 255, 0.16);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .glass-card-interactive:hover {
+    transform: translateY(-2px);
+  }
+}
+
+.btn-cosmic {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-block-size: 42px;
+  padding-inline: 1.15rem;
+  padding-block: 0.55rem;
+  border-radius: 0.85rem;
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: #ffffff;
+  background: linear-gradient(100deg var(--in-oklab), #2563eb, #6d4aff 60%, #9333ea);
+  box-shadow:
+    0 8px 24px -8px rgba(47, 107, 255, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  transition:
+    filter 0.2s ease,
+    box-shadow 0.25s ease,
+    transform 0.4s var(--spring-easing);
+}
+
+.btn-cosmic:hover:not(:disabled) {
+  filter: brightness(1.09);
+  box-shadow:
+    0 12px 28px -6px rgba(53, 214, 245, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+
+.btn-cosmic:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn-cosmic:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-block-size: 40px;
+  padding-inline: 0.9rem;
+  padding-block: 0.45rem;
+  border-radius: 0.85rem;
+  font-weight: 500;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(130, 160, 255, 0.14);
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  color: var(--text-primary);
+  background: rgba(65, 115, 255, 0.14);
+  border-color: rgba(85, 165, 255, 0.32);
+}
+
+.cosmic-input,
+.cosmic-select,
+.cosmic-textarea {
+  inline-size: 100%;
+  min-inline-size: 0;
+  background: var(--bg-input);
+  border: 1px solid rgba(110, 140, 255, 0.2);
+  border-radius: 0.85rem;
+  padding: 0.65rem 0.9rem;
+  color: var(--text-primary);
+  font-size: 0.92rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.cosmic-input::placeholder,
+.cosmic-textarea::placeholder {
+  color: var(--text-muted);
+}
+
+.cosmic-input:focus,
+.cosmic-select:focus,
+.cosmic-textarea:focus {
+  outline: none;
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 0 3px rgba(53, 214, 245, 0.16);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Safe area padding helpers */
+.safe-bottom-dock {
+  padding-bottom: max(0.65rem, env(safe-area-inset-bottom, 0px));
+  padding-left: max(0.75rem, env(safe-area-inset-left, 0px));
+  padding-right: max(0.75rem, env(safe-area-inset-right, 0px));
+}
+
+.safe-top-header {
+  padding-top: max(0.6rem, env(safe-area-inset-top, 0px));
+}
+
+/* Native <dialog> smooth entry/exit with @starting-style & allow-discrete */
+dialog.cosmic-dialog {
+  margin: auto;
+  border: 1px solid rgba(110, 150, 255, 0.26);
+  border-radius: 1.4rem;
+  background: linear-gradient(160deg, rgba(14, 20, 48, 0.96), rgba(8, 12, 30, 0.98));
+  color: var(--text-primary);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72), 0 0 50px -12px rgba(47, 107, 255, 0.4);
+  max-inline-size: min(92dvw, 34rem);
+  inline-size: 100%;
+  padding: 0;
+  opacity: 0;
+  translate: 0 14px;
+  transition:
+    display 0.26s,
+    overlay 0.26s,
+    opacity 0.26s ease-out,
+    translate 0.28s var(--spring-easing);
+  transition-behavior: allow-discrete;
+}
+
+dialog.cosmic-dialog[open] {
+  opacity: 1;
+  translate: 0 0;
+}
+
+@starting-style {
+  dialog.cosmic-dialog[open] {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+
+dialog.cosmic-dialog::backdrop {
+  background: rgba(3, 6, 18, 0.74);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  transition: display 0.26s, overlay 0.26s, opacity 0.26s ease-out;
+  transition-behavior: allow-discrete;
+}
+
+dialog.cosmic-dialog[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  dialog.cosmic-dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.cosmic-dialog,
+  dialog.cosmic-dialog::backdrop {
+    translate: none;
+    transition-duration: 0.1s;
+  }
+  @starting-style {
+    dialog.cosmic-dialog[open] {
+      translate: none;
+    }
+  }
+}
+
+/* Cosmic ambient animations — strictly gated on prefers-reduced-motion: no-preference */
+@keyframes aurora-drift-a {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(3%, 4%, 0) scale(1.07); }
+}
+
+@keyframes aurora-drift-b {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-4%, -3%, 0) scale(1.09); }
+}
+
+@keyframes orb-spin-slow {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes orb-spin-reverse {
+  to { transform: rotate(-360deg); }
+}
+
+@keyframes orb-float {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -8px, 0); }
+}
+
+@keyframes eye-blink {
+  0%, 46%, 50%, 96%, 100% { transform: scaleY(1); }
+  48%, 98% { transform: scaleY(0.12); }
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(0.92); opacity: 0.72; }
+  70% { transform: scale(1.24); opacity: 0; }
+  100% { transform: scale(1.24); opacity: 0; }
+}
+
+@keyframes wave-eq {
+  0%, 100% { transform: scaleY(0.32); }
+  50% { transform: scaleY(1); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-aurora-a {
+    animation: aurora-drift-a 16s ease-in-out infinite;
+  }
+  .animate-aurora-b {
+    animation: aurora-drift-b 20s ease-in-out infinite;
+  }
+  .animate-orb-float {
+    animation: orb-float 4.6s ease-in-out infinite;
+  }
+  .animate-orb-spin {
+    animation: orb-spin-slow 18s linear infinite;
+  }
+  .animate-orb-spin-fast {
+    animation: orb-spin-slow 4.5s linear infinite;
+  }
+  .animate-orb-spin-rev {
+    animation: orb-spin-reverse 24s linear infinite;
+  }
+  .animate-eye-blink {
+    transform-origin: center;
+    transform-box: fill-box;
+    animation: eye-blink 5.2s ease-in-out infinite;
+  }
+  .animate-pulse-ring {
+    animation: pulse-ring 2.2s cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
+  }
+  .animate-wave-bar {
+    transform-origin: center;
+    animation: wave-eq 0.9s ease-in-out infinite;
+  }
+}

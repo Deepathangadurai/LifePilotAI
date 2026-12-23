@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+sqlalchemy
+bcrypt
+pydantic[email]
+psycopg[binary]
+pytest
+httpx
+tzdata
+pywebpush
+alembic
+pypdf

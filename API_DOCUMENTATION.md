@@ -1,0 +1,36 @@
+# API
+Interactive details: /docs on the backend.
+
+- POST /api/register
+- POST /api/login
+- POST /api/logout
+- GET /api/me
+- GET /api/tasks
+- POST /api/tasks
+- PATCH /api/tasks/{id}
+- DELETE /api/tasks/{id}
+- POST /api/reminders
+- POST /api/reminders/{id}/snooze
+- GET /api/push/key
+- POST /api/push/subscribe
+- POST /api/forgot
+- POST /api/reset
+- POST /api/account/delete
+- GET /api/days/{day}
+- POST /api/days/{day}/blocks
+- PUT /api/blocks/{id}
+- PATCH /api/blocks/{id}
+- DELETE /api/blocks/{id}
+- POST /api/days/{day}/carry
+- PUT /api/days/{day}/review
+- GET /api/calendar/{month}
+- GET /api/projects
+- POST /api/projects
+- PUT /api/projects/{id}
+- DELETE /api/projects/{id}
+- POST /api/projects/{id}/steps
+- PATCH /api/steps/{id}
+- GET /api/state
+- PUT /api/profile
+- DELETE /api/{kind}/{id}
+- POST /api/chat

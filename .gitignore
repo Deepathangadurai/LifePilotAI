@@ -1,0 +1,9 @@
+**/node_modules
+**/dist
+**/venv
+**/.venv
+**/.vite
+**/.pytest_cache
+**/*.db
+**/__pycache__
+.env
